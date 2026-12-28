@@ -1,38 +1,10 @@
 import json
-from html.parser import HTMLParser
 
-from wtforms import Form
+from rendering import render
 
 from wtf_tinymce import TinyMceField
 
 TINYMCE_8_ON_JSDELIVR = "https://cdn.jsdelivr.net/npm/tinymce@8/tinymce.min.js"
-
-
-class RenderedField(HTMLParser):
-    """Parses a rendered field into its textarea attributes and the tags that follow."""
-
-    def __init__(self, html):
-        super().__init__()
-        self.textarea = None
-        self.script = ""
-        self.tags = []
-        self.feed(str(html))
-
-    def handle_starttag(self, tag, attrs):
-        self.tags.append(tag)
-        if tag == "textarea":
-            self.textarea = dict(attrs)
-
-    def handle_data(self, data):
-        if self.tags and self.tags[-1] == "script":
-            self.script += data
-
-
-def render(field):
-    class ArticleForm(Form):
-        body = field
-
-    return RenderedField(ArticleForm().body())
 
 
 def test_textarea_points_at_tinymce_8_on_jsdelivr_by_default():
@@ -68,3 +40,22 @@ def test_textarea_keeps_the_richtext_css_class():
     rendered = render(TinyMceField("Body"))
 
     assert rendered.textarea["class"] == "richtext"
+
+
+def test_script_nonce_goes_on_the_script_tag_only():
+    rendered = render(TinyMceField("Body"), script_nonce="abc123")
+
+    assert rendered.script_attrs == {"nonce": "abc123"}
+    assert "nonce" not in rendered.textarea
+    assert "script_nonce" not in rendered.textarea
+
+
+def test_script_tag_has_no_attributes_without_a_nonce():
+    rendered = render(TinyMceField("Body"))
+
+    assert rendered.script_attrs == {}
+
+
+def test_script_nonce_is_escaped_and_may_be_any_value():
+    assert render(TinyMceField("Body"), script_nonce='a"b').script_attrs == {"nonce": 'a"b'}
+    assert render(TinyMceField("Body"), script_nonce=12345).script_attrs == {"nonce": "12345"}
