@@ -30,11 +30,15 @@ classifiers = [
     "Topic :: Software Development :: Libraries",
 ]
 
+# Floors are the oldest versions that work with today's transitive dependencies,
+# checked by the "oldest" CI job on Python 3.8. The Python 3.7 Flask floor is untested
+# (3.7 gets Werkzeug 2.x, so the Werkzeug 3 break doesn't apply).
 dependencies = [
-    "bleach",
+    "bleach>=3.2",
     "WTForms>=2.0",
-    "Flask>=0.10.0",
-    "Flask-WTF",
+    "Flask>=2.2; python_version < '3.8'",
+    "Flask>=2.3; python_version >= '3.8'",
+    "Flask-WTF>=1.0",
 ]
 
 [project.urls]
@@ -43,7 +47,8 @@ Source = "https://github.com/azsoftware/wtf-tinymce"
 Issues = "https://github.com/azsoftware/wtf-tinymce/issues"
 
 [dependency-groups]
-dev = ["ruff"]
+# Lower bounds matter: CI resolves direct dependencies with `--resolution lowest-direct`.
+dev = ["pytest>=7.0", "ruff>=0.15"]
 
 [tool.hatch.build.targets.sdist]
 include = ["/wtf_tinymce", "/tests", "/README.md", "/LICENSE"]
@@ -53,6 +58,9 @@ core-metadata-version = "2.4"
 [tool.hatch.build.targets.wheel]
 packages = ["wtf_tinymce"]
 core-metadata-version = "2.4"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.ruff]
 target-version = "py37"
