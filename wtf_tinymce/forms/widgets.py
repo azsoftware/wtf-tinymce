@@ -45,6 +45,8 @@ LOADER_JS = """
   var options = resolveCallbacks(JSON.parse(textarea.getAttribute("data-tinymce-options")));
   var loader = window.__wtfTinyMce || (window.__wtfTinyMce = {});
   if (!loader.ready) {
+    // If the page already provides TinyMCE, use it and ignore every field's Script URL.
+    loader.url = window.tinymce ? null : url;
     loader.ready = window.tinymce ? Promise.resolve() : new Promise(function (resolve, reject) {
       var script = document.createElement("script");
       script.src = url;
@@ -54,6 +56,9 @@ LOADER_JS = """
       script.onerror = function () { reject(new Error("wtf-tinymce: failed to load " + url)); };
       document.head.appendChild(script);
     });
+  } else if (loader.url && url !== loader.url) {
+    // Only one TinyMCE can live on a page: the Script URL loaded first wins.
+    console.warn("wtf-tinymce: TinyMCE is already loaded from " + loader.url + "; ignoring " + url);
   }
   loader.ready.then(function () {
     options.target = textarea;
@@ -76,7 +81,7 @@ class TinyMce(TextArea):
             kwargs["class"] = f"richtext {c}"
         else:
             kwargs["class"] = "richtext"
-        kwargs["data-tinymce-script-url"] = DEFAULT_SCRIPT_URL
+        kwargs["data-tinymce-script-url"] = getattr(field, "script_url", DEFAULT_SCRIPT_URL)
         kwargs["data-tinymce-options"] = encode_options(getattr(field, "tinymce_options", {}))
 
         textarea = super().__call__(field, **kwargs)
