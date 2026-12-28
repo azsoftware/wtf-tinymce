@@ -1,8 +1,8 @@
-from flask import Flask, render_template, flash
-from werkzeug.utils import redirect
-from wtf_tinymce import wtf_tinymce
-
+from flask import Flask, flash, render_template
 from forms import ExampleForm
+from werkzeug.utils import redirect
+
+from wtf_tinymce import wtf_tinymce
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "dummy_secret"

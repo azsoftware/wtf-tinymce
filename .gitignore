@@ -90,3 +90,8 @@ ENV/
 
 # IDE
 .idea
+
+# uv / tooling
+.venv/
+.ruff_cache/
+.pytest_cache/
