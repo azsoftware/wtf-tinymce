@@ -1,5 +1,10 @@
 from flask import Blueprint
 
+from .forms.fields import TinyMceField
+from .forms.widgets import TinyMce
+
+__all__ = ["TinyMce", "TinyMceField"]
+
 
 class WtfTinyMCEBlueprint(Blueprint):
     def init_app(self, app):

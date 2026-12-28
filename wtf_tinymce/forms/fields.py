@@ -39,17 +39,9 @@ class TinyMceField(TextAreaField):
 
     def __init__(
         self,
-        # WTForms fields
-        label="",
+        label=None,
         validators=None,
-        filters=(),
-        description="",
-        id=None,
-        default=None,
-        widget=None,
-        _form=None,
-        _prefix="",
-        # Additional fields
+        *,
         content_css=None,
         linkify=True,
         nofollow=True,
@@ -59,18 +51,7 @@ class TinyMceField(TextAreaField):
         sanitize_attributes=None,
         **kwargs,
     ):
-        super().__init__(
-            label=label,
-            validators=validators,
-            filters=filters,
-            description=description,
-            id=id,
-            default=default,
-            widget=widget,
-            _form=_form,
-            _prefix=_prefix,
-            **kwargs,
-        )
+        super().__init__(label, validators, **kwargs)
 
         if tinymce_options is None:
             tinymce_options = {}
