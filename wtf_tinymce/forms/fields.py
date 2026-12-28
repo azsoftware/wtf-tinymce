@@ -24,11 +24,6 @@ SANITIZE_TAGS = [
 ]
 SANITIZE_ATTRIBUTES = {"a": ["href", "title", "target"]}
 
-DEFAULT_TOOLBAR = (
-    "undo redo | styleselect | bold italic | alignleft aligncenter alignright alignjustify | "
-    "bullist numlist outdent indent | link image | charmap code"
-)
-
 
 class TinyMceField(TextAreaField):
     """
@@ -42,7 +37,6 @@ class TinyMceField(TextAreaField):
         label=None,
         validators=None,
         *,
-        content_css=None,
         linkify=True,
         nofollow=True,
         tinymce_options=None,
@@ -53,30 +47,8 @@ class TinyMceField(TextAreaField):
     ):
         super().__init__(label, validators, **kwargs)
 
-        if tinymce_options is None:
-            tinymce_options = {}
-        else:
-            # Clone the dict to preserve local edits
-            tinymce_options = dict(tinymce_options)
-
-        # Set defaults for TinyMCE
-        tinymce_options.setdefault("plugins", "autolink link lists paste searchreplace code")
-        tinymce_options.setdefault("toolbar", DEFAULT_TOOLBAR)
-        tinymce_options.setdefault("width", "100%")
-        tinymce_options.setdefault("height", "400")
-        tinymce_options.setdefault("min_height", "100")
-        # tinymce_options.setdefault(
-        #     'valid_elements',
-        #     "p,br,strong/b,em/i,sup,sub,h3,h4,h5,h6,ul,ol,li,a[!href|title|target],blockquote,code"
-        # )
-        tinymce_options.setdefault("statusbar", False)
-        tinymce_options.setdefault("menubar", False)
-        tinymce_options.setdefault("resize", True)
-
-        # Remove options that cannot be set by callers
-        tinymce_options.pop("content_css", None)
-        tinymce_options.pop("script_url", None)
-        tinymce_options.pop("setup", None)
+        # Copy so later edits to the caller's dict don't leak into the field.
+        self.tinymce_options = dict(tinymce_options or {})
 
         if sanitize_tags is None:
             sanitize_tags = SANITIZE_TAGS
@@ -85,19 +57,10 @@ class TinyMceField(TextAreaField):
 
         self.linkify = linkify
         self.nofollow = nofollow
-        self.tinymce_options = tinymce_options
 
-        self._content_css = content_css
         self.sanitize = sanitize
         self.sanitize_tags = sanitize_tags
         self.sanitize_attributes = sanitize_attributes
-
-    @property
-    def content_css(self):
-        if callable(self._content_css):
-            return self._content_css()
-        else:
-            return self._content_css
 
     def process_formdata(self, value_list):
         super().process_formdata(value_list)

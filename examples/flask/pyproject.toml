@@ -1,0 +1,12 @@
+[project]
+name = "wtf-tinymce-flask-example"
+version = "0"
+requires-python = ">=3.9"
+dependencies = ["Flask>=3", "wtf-tinymce"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+# Use the library from this checkout, so local changes show up without reinstalling.
+wtf-tinymce = { path = "../..", editable = true }
