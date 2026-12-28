@@ -27,3 +27,8 @@ class TinyMceField(TextAreaField):
         # A new top-level dict (a shallow merge): adding or replacing keys never touches the class
         # defaults or the caller's dict.
         self.tinymce_options = {**self.default_tinymce_options, **(tinymce_options or {})}
+
+    def process_data(self, value):
+        # WTForms runs filters even when there is no value; give them "" instead of None,
+        # so string filters such as nh3.clean are safe on a GET or with an empty object.
+        super().process_data("" if value is None else value)

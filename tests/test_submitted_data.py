@@ -31,3 +31,20 @@ def test_nh3_filter_strips_scripts_from_submitted_html():
 
     assert "<script" not in data
     assert "<p>Hello</p>" in data
+
+
+def test_nh3_filter_is_safe_when_there_is_no_submitted_data():
+    class ArticleForm(Form):
+        body = TinyMceField("Body", filters=[nh3.clean])
+
+    assert ArticleForm().body.data == ""
+
+
+def test_nh3_filter_is_safe_when_the_object_value_is_none():
+    class Article:
+        body = None
+
+    class ArticleForm(Form):
+        body = TinyMceField("Body", filters=[nh3.clean])
+
+    assert ArticleForm(obj=Article()).body.data == ""

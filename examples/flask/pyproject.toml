@@ -2,7 +2,11 @@
 name = "wtf-tinymce-flask-example"
 version = "0"
 requires-python = ">=3.9"
-dependencies = ["Flask>=3", "wtf-tinymce"]
+dependencies = ["Flask>=3", "nh3>=0.2.14", "wtf-tinymce"]
+
+[dependency-groups]
+# Browser test (opt-in): `uv run --group e2e pytest --e2e` (drives the installed Google Chrome).
+e2e = ["playwright>=1.40", "pytest>=7.0"]
 
 [tool.uv]
 package = false
@@ -10,3 +14,8 @@ package = false
 [tool.uv.sources]
 # Use the library from this checkout, so local changes show up without reinstalling.
 wtf-tinymce = { path = "../..", editable = true }
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["e2e: end-to-end browser test (needs Google Chrome and network access to jsDelivr)"]

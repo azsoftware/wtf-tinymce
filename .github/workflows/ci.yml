@@ -56,3 +56,21 @@ jobs:
         run: uv pip list
       - name: pytest
         run: uv run --no-sync pytest
+
+  # Real browser against the example app; needs network access to jsDelivr for TinyMCE.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: examples/flask
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: "3.13"
+      # Uses the Google Chrome preinstalled on GitHub's Ubuntu runners (Playwright channel "chrome").
+      - name: Browser test
+        run: uv run --frozen --group e2e pytest --e2e
