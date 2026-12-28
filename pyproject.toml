@@ -30,10 +30,8 @@ classifiers = [
     "Topic :: Software Development :: Libraries",
 ]
 
-# Floors are the oldest versions that work with today's transitive dependencies,
-# checked by the "oldest" CI job on Python 3.8.
+# The floor is checked by the "oldest" CI job (Python 3.8, lowest direct dependencies).
 dependencies = [
-    "bleach>=3.2",
     "WTForms>=2.0",
 ]
 
@@ -44,7 +42,7 @@ Issues = "https://github.com/azsoftware/wtf-tinymce/issues"
 
 [dependency-groups]
 # Lower bounds matter: CI resolves direct dependencies with `--resolution lowest-direct`.
-dev = ["pytest>=7.0", "ruff>=0.15"]
+dev = ["nh3>=0.2.14", "pytest>=7.0", "ruff>=0.15"]
 
 [tool.hatch.build.targets.sdist]
 include = ["/wtf_tinymce", "/tests", "/README.md", "/LICENSE"]
