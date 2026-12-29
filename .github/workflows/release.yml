@@ -1,0 +1,117 @@
+name: Release
+
+# Push a tag like v1.0.0 or v1.0.0rc1 on master. The package is built and checked, then the
+# publish waits for approval in the "pypi" environment. Setup and steps: docs/RELEASING.md.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # full history, to check the tag is on master
+          persist-credentials: false
+
+      - name: Tag must be on master
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
+            echo "::error::Tag $GITHUB_REF_NAME points at a commit that is not on master."
+            exit 1
+          fi
+
+      - uses: astral-sh/setup-uv@v10.4.2 # no floating major tags after v7
+        with:
+          python-version: "3.13"
+
+      - name: Tag must match the package version
+        run: |
+          version="$(uv version --short)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the package version $version (expected v$version)."
+            exit 1
+          fi
+
+      - name: Build
+        run: uv build
+
+      - name: Check package metadata
+        run: uvx twine check --strict dist/*
+
+      - name: Smoke test the built wheel
+        run: |
+          uv venv --python 3.13 "$RUNNER_TEMP/smoke"
+          uv pip install --python "$RUNNER_TEMP/smoke" dist/*.whl
+          cd "$RUNNER_TEMP"  # import the installed wheel, not the checkout
+          "$RUNNER_TEMP/smoke/bin/python" - <<'EOF'
+          from wtforms import Form
+          from wtf_tinymce import JsCallback, TinyMceField
+
+          class ArticleForm(Form):
+              body = TinyMceField("Body", tinymce_options={"license_key": "gpl", "setup": JsCallback("app.setup")})
+
+          html = str(ArticleForm().body())
+          assert html.startswith("<textarea") and "data-tinymce-script-url" in html and "<script>" in html, html
+          assert "app.setup" in html and "gpl" in html, "TinyMCE options missing from the rendered field"
+          print("smoke test passed")
+          EOF
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish-pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Required reviewers on this environment provide the manual approval step.
+    environment:
+      name: pypi
+      url: https://pypi.org/project/wtf-tinymce/
+    permissions:
+      id-token: write # PyPI trusted publishing (no stored tokens)
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    needs: publish-pypi
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the GitHub Release
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          version="${tag#v}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # A previous attempt created the release; make the rerun finish the upload.
+            gh release upload "$tag" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+            exit 0
+          fi
+          args=(--repo "$GITHUB_REPOSITORY" --verify-tag --title "$tag" --generate-notes)
+          if [[ "$version" =~ (a|b|rc|dev)[0-9]+$ ]]; then args+=(--prerelease); fi
+          gh release create "$tag" dist/* "${args[@]}" \
+            --notes "Install: \`pip install wtf-tinymce==$version\`. Upgrading from 0.1.x? See the [upgrade guide](https://github.com/azsoftware/wtf-tinymce#upgrading-from-01x)."

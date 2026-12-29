@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wtf-tinymce"
+version = "1.0.0rc1"
+description = "TinyMCE editor extension for WTForms"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.7"
+authors = [{ name = "Alexander Zhygailo", email = "alexander777vz@gmail.com" }]
+keywords = ["wtf-tinymce", "wtforms", "tinymce", "richeditor"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.7",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Libraries",
+]
+
+# The floor is checked by the "oldest" CI job (Python 3.8, lowest direct dependencies).
+dependencies = [
+    "WTForms>=2.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/azsoftware/wtf-tinymce"
+Source = "https://github.com/azsoftware/wtf-tinymce"
+Issues = "https://github.com/azsoftware/wtf-tinymce/issues"
+
+[dependency-groups]
+# Lower bounds matter: CI resolves direct dependencies with `--resolution lowest-direct`.
+dev = ["nh3>=0.2.14", "pytest>=7.0", "ruff>=0.15"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/wtf_tinymce", "/tests", "/README.md", "/LICENSE"]
+# 2.4 is the oldest version supporting SPDX `license`; newer versions are not yet understood by all tooling.
+core-metadata-version = "2.4"
+
+[tool.hatch.build.targets.wheel]
+packages = ["wtf_tinymce"]
+core-metadata-version = "2.4"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py37"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"]

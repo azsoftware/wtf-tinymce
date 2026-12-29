@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, master]
+  pull_request:
+    branches: [develop, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2 # no floating major tags after v7
+      - name: ruff check
+        run: uv run --frozen ruff check .
+      - name: ruff format
+        run: uv run --frozen ruff format --check .
+
+  # Instead of a full version grid, test the two extremes we can run. Python 3.7 is declared
+  # (requires-python) but not testable on current runners, so "oldest" uses 3.8.
+  test:
+    name: test (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: oldest
+            python: "3.8"
+            resolution: lowest-direct
+          - name: newest
+            python: "3.14"
+            resolution: highest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2 # no floating major tags after v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install (${{ matrix.resolution }} dependencies)
+        run: uv sync --resolution ${{ matrix.resolution }} --upgrade
+      - name: Show installed versions
+        run: uv pip list
+      - name: pytest
+        run: uv run --no-sync pytest
+
+  # Real browser against the example app; needs network access to jsDelivr for TinyMCE.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: examples/flask
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2 # no floating major tags after v7
+        with:
+          python-version: "3.13"
+      # Uses the Google Chrome preinstalled on GitHub's Ubuntu runners (Playwright channel "chrome").
+      - name: Browser test
+        run: uv run --frozen --group e2e pytest --e2e
