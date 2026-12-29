@@ -26,6 +26,7 @@ Releases are published by [`.github/workflows/release.yml`](../.github/workflows
 1. On `develop`, set the version, commit and push:
    ```sh
    uv version 1.0.0rc1   # or 1.0.0, 1.1.0, ...
+   uv lock && (cd examples/flask && uv lock)   # older uv doesn't relock in `uv version`
    git commit -am "Release 1.0.0rc1"
    git push origin develop
    ```
