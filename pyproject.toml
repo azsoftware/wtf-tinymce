@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "wtf-tinymce"
-version = "1.0.0rc1"
+version = "1.0.0"
 description = "TinyMCE editor extension for WTForms"
 readme = "README.md"
 license = "MIT"

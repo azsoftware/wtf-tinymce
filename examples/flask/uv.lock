@@ -760,7 +760,7 @@ wheels = [
 
 [[package]]
 name = "wtf-tinymce"
-version = "0.1.4"
+version = "1.0.0"
 source = { editable = "../../" }
 dependencies = [
     { name = "wtforms", version = "3.2.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
