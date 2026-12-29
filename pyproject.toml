@@ -7,7 +7,7 @@ name = "wtf-tinymce"
 version = "0.1.4"
 description = "TinyMCE editor extension for WTForms"
 readme = "README.md"
-license = "GPL-3.0-only"
+license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.7"
 authors = [{ name = "Alexander Zhygailo", email = "alexander777vz@gmail.com" }]

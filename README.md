@@ -173,8 +173,11 @@ Each field renders a small inline `<script>`. Under a strict CSP:
 - **Data is never `None`.** Without a value, `field.data` is `""`.
 - **Imports.** Use `from wtf_tinymce import TinyMceField, TinyMce, JsCallback`. The old `wtf_tinymce.forms.fields` and `wtf_tinymce.forms.widgets` paths still work.
 - **Version.** `wtf_tinymce._version` / `__version_info__` are gone; use `importlib.metadata.version("wtf-tinymce")`.
+- **License: MIT.** wtf-tinymce 1.0 is MIT-licensed (0.1.x was GPL-3.0).
 - **Python 3.7 or newer.** On Python 3.7, pip installs the wheel. Building from the source distribution needs Python 3.8 or newer. Older Pythons keep getting 0.1.4.
 
 ## License
 
-GPL-3.0. See [LICENSE](https://github.com/azsoftware/wtf-tinymce/blob/master/LICENSE).
+MIT. See [LICENSE](https://github.com/azsoftware/wtf-tinymce/blob/master/LICENSE). Versions before 1.0 were released under GPL-3.0.
+
+This covers wtf-tinymce only. TinyMCE itself is licensed separately by Tiny: under the GPL (`"license_key": "gpl"`) or a commercial license.
